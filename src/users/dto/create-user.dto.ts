@@ -1,14 +1,15 @@
 import { IsEmail, IsString, IsOptional } from 'class-validator';
 
 export class CreateUserDto {
-  @IsString()
-  username: string;
-
   @IsEmail()
   email: string;
 
   @IsString()
   password: string;
+
+  @IsOptional()
+  @IsString()
+  fullName?: string;
 
   @IsOptional()
   @IsString()
@@ -24,5 +25,16 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsString()
-  fullName?: string;
+  profilePic?: string;
+
+  @IsOptional()
+  @IsString()
+  contactNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  teamId?: string;
+
+  @IsOptional()
+  isTeamLeader?: boolean;
 }

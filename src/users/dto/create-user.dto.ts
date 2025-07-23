@@ -1,4 +1,5 @@
-import { IsEmail, IsString, IsOptional } from 'class-validator';
+import { IsEmail, IsString, IsOptional, IsEnum, IsBoolean } from 'class-validator';
+import { UserRole } from '../../common/enums/role.enum';
 
 export class CreateUserDto {
   @IsEmail()
@@ -36,5 +37,10 @@ export class CreateUserDto {
   teamId?: string;
 
   @IsOptional()
+  @IsBoolean()
   isTeamLeader?: boolean;
+
+  @IsOptional()
+  @IsEnum(UserRole)
+  userRole?: UserRole;
 }

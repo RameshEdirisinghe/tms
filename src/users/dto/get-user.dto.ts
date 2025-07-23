@@ -1,17 +1,12 @@
-import {
-  IsEmail,
-  IsOptional,
-  IsString,
-  IsBoolean,
-  IsNumber,
-} from 'class-validator';
+import { IsEmail, IsOptional, IsString, IsBoolean, IsNumber, IsEnum } from 'class-validator';
+import { UserRole } from '../../common/enums/role.enum';
 
 export class GetUserDto {
   @IsString()
   _id: string;
 
   @IsString()
-  userId: string; // custom ID like RSEM0001
+  userId: string;
 
   @IsEmail()
   email: string;
@@ -55,4 +50,7 @@ export class GetUserDto {
   @IsOptional()
   @IsNumber()
   availableLeaves?: number;
+
+  @IsEnum(UserRole)
+  userRole: UserRole;
 }

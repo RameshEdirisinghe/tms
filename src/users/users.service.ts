@@ -8,6 +8,7 @@ import { Model } from 'mongoose';
 import { CreateUserDto } from './dto/create-user.dto';
 import { GetUserDto } from './dto/get-user.dto';
 import { User, UserDocument } from './schemas/user.schema';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UserService {
@@ -34,13 +35,16 @@ export class UserService {
     if (existing) throw new ConflictException('Email already exists');
 
     const userId = await this.generateCustomUserId();
+    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
     const createdUser = new this.userModel({
       ...createUserDto,
+      passwordHash: hashedPassword,
       userId,
-      isTeamLeader: false,
+      isTeamLeader: createUserDto.isTeamLeader || false,
       isDeleted: false,
       availableLeaves: 23,
+      userRole: createUserDto.userRole || 'User',
     });
 
     const saved = await createdUser.save();
@@ -62,6 +66,11 @@ export class UserService {
     userId: string,
     updateData: Partial<CreateUserDto>,
   ): Promise<GetUserDto> {
+    if (updateData.password) {
+      updateData['passwordHash'] = await bcrypt.hash(updateData.password, 10);
+      delete updateData.password;
+    }
+
     const updated = await this.userModel.findOneAndUpdate(
       { userId, isDeleted: false },
       { ...updateData, updatedAt: new Date() },
@@ -117,6 +126,7 @@ export class UserService {
       profilePic: user.profilePic,
       contactNumber: user.contactNumber,
       availableLeaves: user.availableLeaves,
+      userRole: user.userRole,
     };
   }
 }

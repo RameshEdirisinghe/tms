@@ -1,8 +1,9 @@
 export enum UserRole {
   SuperAdmin = 'SuperAdmin',
+  Moderator = 'Moderator',
   Admin = 'Admin',
-  ViewOnlyAdmin = 'ViewOnlyAdmin',
   Supervisor = 'Supervisor',
-  UniversityCordinator = 'UniversityCordinator',
+  UniversityCoordinator = 'UniversityCoordinator',
   User = 'User',
 }
+

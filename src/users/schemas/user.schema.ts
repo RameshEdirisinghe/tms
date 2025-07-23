@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
+import { UserRole } from '../../common/enums/role.enum';
 
 export type UserDocument = User & Document;
 
@@ -43,6 +44,9 @@ export class User {
 
   @Prop({ default: 23 })
   availableLeaves: number;
+
+  @Prop({ type: String, enum: UserRole, default: UserRole.User})
+  userRole: UserRole;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

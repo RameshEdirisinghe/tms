@@ -24,7 +24,8 @@ export class BootstrapService implements OnApplicationBootstrap {
       this.configService.get<string>('DEFAULT_USER_IS_LEADER') === 'true';
     const role = this.configService.get<string>('DEFAULT_USER_ROLE') as UserRole;
     const teamIdRaw = this.configService.get<string>('DEFAULT_USER_TEAMID');
-    const teamId = teamIdRaw === 'null' ? null : teamIdRaw;
+    const teamId = teamIdRaw === 'null' || !teamIdRaw ? undefined : teamIdRaw;
+
 
     if (!email || !password) {
       console.warn(
@@ -40,7 +41,7 @@ export class BootstrapService implements OnApplicationBootstrap {
 
       await this.userService.create({
         email,
-        password: hashedPassword,
+        password: password,
         fullName,
         jobRole,
         university,
@@ -49,6 +50,7 @@ export class BootstrapService implements OnApplicationBootstrap {
         contactNumber,
         isTeamLeader,
         userRole: role || UserRole.SuperAdmin,
+        teamId,
       });
 
       console.log(`✅ Default SuperAdmin user created: ${email}`);

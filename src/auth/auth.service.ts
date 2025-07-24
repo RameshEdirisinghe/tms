@@ -12,7 +12,15 @@ export class AuthService {
 
   async validateUser(email: string, password: string) {
     const user = await this.usersService.findByEmail(email);
-    if (user && await bcrypt.compare(password, user.passwordHash)) {
+
+    if (!user) {
+      console.log('No user found for email:', email);
+      return null;
+    }
+    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    console.log('Password match:', isMatch);
+
+    if (isMatch) {
       const { passwordHash, ...result } = user.toObject();
       return result;
     }
@@ -20,9 +28,16 @@ export class AuthService {
   }
 
   async login(user: any) {
-    const payload = { email: user.email, sub: user._id, role: user.role };
+    const payload = { email: user.email, sub: user._id, role: user.userRole }; // Use user.userRole here
     return {
       access_token: this.jwtService.sign(payload),
+      user: {
+        id: user.userId,
+        email: user.email,
+        role: user.userRole,
+        userRole: user.userRole,
+      },
     };
   }
+
 }

@@ -16,16 +16,23 @@ export class BootstrapService implements OnApplicationBootstrap {
     const password = this.configService.get<string>('DEFAULT_USER_PASSWORD');
     const fullName = this.configService.get<string>('DEFAULT_USER_FULLNAME');
     const jobRole = this.configService.get<string>('DEFAULT_USER_JOBROLE');
-    const university = this.configService.get<string>('DEFAULT_USER_UNIVERSITY');
+    const university = this.configService.get<string>(
+      'DEFAULT_USER_UNIVERSITY',
+    );
     const position = this.configService.get<string>('DEFAULT_USER_POSITION');
-    const profilePic = this.configService.get<string>('DEFAULT_USER_PROFILE_PIC');
-    const contactNumber = this.configService.get<string>('DEFAULT_USER_CONTACT');
+    const profilePic = this.configService.get<string>(
+      'DEFAULT_USER_PROFILE_PIC',
+    );
+    const contactNumber = this.configService.get<string>(
+      'DEFAULT_USER_CONTACT',
+    );
     const isTeamLeader =
       this.configService.get<string>('DEFAULT_USER_IS_LEADER') === 'true';
-    const role = this.configService.get<string>('DEFAULT_USER_ROLE') as UserRole;
+    const role = this.configService.get<string>(
+      'DEFAULT_USER_ROLE',
+    ) as UserRole;
     const teamIdRaw = this.configService.get<string>('DEFAULT_USER_TEAMID');
     const teamId = teamIdRaw === 'null' || !teamIdRaw ? undefined : teamIdRaw;
-
 
     if (!email || !password) {
       console.warn(
@@ -52,10 +59,6 @@ export class BootstrapService implements OnApplicationBootstrap {
         userRole: role || UserRole.SuperAdmin,
         teamId,
       });
-
-      console.log(`✅ Default SuperAdmin user created: ${email}`);
-    } else {
-      console.log(`ℹ️ Default SuperAdmin user already exists: ${email}`);
     }
   }
 }

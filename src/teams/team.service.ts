@@ -6,21 +6,18 @@ import { UpdateTeamDto } from './dto/update-team.dto';
 
 @Injectable()
 export class TeamService {
-  constructor(
-    @InjectModel('Team') private readonly teamModel: Model<any>,
-  ) {}
+  constructor(@InjectModel('Team') private readonly teamModel: Model<any>) {}
 
   async create(createDto: CreateTeamDto) {
-    const team = new this.teamModel(createDto);
-    return team.save();
+    return await this.teamModel.create(createDto);
   }
 
   async findAll() {
-    return this.teamModel.find({ isDeleted: false }).populate('members supervisorId projectId');
+    return this.teamModel.find({ isDeleted: false }).populate(['supervisorId', 'members', 'projectId']);
   }
 
-  async findById(id: string) {
-    const team = await this.teamModel.findOne({ _id: id, isDeleted: false }).populate('members supervisorId projectId');
+  async findOne(id: string) {
+    const team = await this.teamModel.findOne({ _id: id, isDeleted: false }).populate(['supervisorId', 'members', 'projectId']);
     if (!team) throw new NotFoundException('Team not found');
     return team;
   }
@@ -35,34 +32,25 @@ export class TeamService {
     return updated;
   }
 
-  async remove(id: string) {
-    return this.teamModel.findByIdAndUpdate(id, { isDeleted: true, updatedAt: new Date() }, { new: true });
+  async deactivate(id: string) {
+    const deactivated = await this.teamModel.findOneAndUpdate(
+      { _id: id, isDeleted: false },
+      { isDeleted: true, updatedAt: new Date() },
+      { new: true },
+    );
+    if (!deactivated) throw new NotFoundException('Team not found');
+    return deactivated;
   }
 
-  // Assign/Remove Members
-  async addMember(teamId: string, memberId: string) {
-    return this.teamModel.findByIdAndUpdate(teamId, { $addToSet: { members: new Types.ObjectId(memberId) } }, { new: true });
+  async addMember(teamId: string, userId: string) {
+    return this.teamModel.findByIdAndUpdate(teamId, { $addToSet: { members: userId } }, { new: true });
   }
 
-  async removeMember(teamId: string, memberId: string) {
-    return this.teamModel.findByIdAndUpdate(teamId, { $pull: { members: new Types.ObjectId(memberId) } }, { new: true });
+  async removeMember(teamId: string, userId: string) {
+    return this.teamModel.findByIdAndUpdate(teamId, { $pull: { members: userId } }, { new: true });
   }
 
-  // Assign Supervisor
   async assignSupervisor(teamId: string, supervisorId: string) {
     return this.teamModel.findByIdAndUpdate(teamId, { supervisorId }, { new: true });
-  }
-
-  async removeSupervisor(teamId: string) {
-    return this.teamModel.findByIdAndUpdate(teamId, { supervisorId: null }, { new: true });
-  }
-
-  // Assign Project
-  async assignProject(teamId: string, projectId: string) {
-    return this.teamModel.findByIdAndUpdate(teamId, { projectId }, { new: true });
-  }
-
-  async removeProject(teamId: string) {
-    return this.teamModel.findByIdAndUpdate(teamId, { projectId: null }, { new: true });
   }
 }

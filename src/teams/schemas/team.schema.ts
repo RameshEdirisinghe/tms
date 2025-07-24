@@ -1,14 +1,24 @@
-import { Schema, Types } from 'mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document, Types } from 'mongoose';
 
-export const TeamSchema = new Schema(
-  {
-    name: { type: String, required: true },
-    supervisorId: { type: Types.ObjectId, ref: 'User', default: null },
-    members: [{ type: Types.ObjectId, ref: 'User' }],
-    projectId: { type: Types.ObjectId, ref: 'Project', default: null },
-    isDeleted: { type: Boolean, default: false },
-    createdAt: { type: Date, default: Date.now },
-    updatedAt: { type: Date, default: Date.now },
-  },
-  { timestamps: true },
-);
+export type TeamDocument = Team & Document;
+
+@Schema({ timestamps: true })
+export class Team {
+  @Prop({ required: true })
+  name: string;
+
+  @Prop({ type: Types.ObjectId, ref: 'User', default: null })
+  supervisorId: Types.ObjectId;
+
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
+  members: Types.ObjectId[];
+
+  @Prop({ type: Types.ObjectId, ref: 'Project', default: null })
+  projectId: Types.ObjectId;
+
+  @Prop({ default: false })
+  isDeleted: boolean;
+}
+
+export const TeamSchema = SchemaFactory.createForClass(Team);

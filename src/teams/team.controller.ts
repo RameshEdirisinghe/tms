@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Param, Patch, Delete } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Delete, Param, Body } from '@nestjs/common';
 import { TeamService } from './team.service';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
@@ -18,8 +18,8 @@ export class TeamController {
   }
 
   @Get(':id')
-  findById(@Param('id') id: string) {
-    return this.teamService.findById(id);
+  findOne(@Param('id') id: string) {
+    return this.teamService.findOne(id);
   }
 
   @Patch(':id')
@@ -28,40 +28,22 @@ export class TeamController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.teamService.remove(id);
+  deactivate(@Param('id') id: string) {
+    return this.teamService.deactivate(id);
   }
 
-  // Members
-  @Patch(':id/add-member/:memberId')
-  addMember(@Param('id') id: string, @Param('memberId') memberId: string) {
-    return this.teamService.addMember(id, memberId);
+  @Patch(':id/add-member/:userId')
+  addMember(@Param('id') id: string, @Param('userId') userId: string) {
+    return this.teamService.addMember(id, userId);
   }
 
-  @Patch(':id/remove-member/:memberId')
-  removeMember(@Param('id') id: string, @Param('memberId') memberId: string) {
-    return this.teamService.removeMember(id, memberId);
+  @Patch(':id/remove-member/:userId')
+  removeMember(@Param('id') id: string, @Param('userId') userId: string) {
+    return this.teamService.removeMember(id, userId);
   }
 
-  // Supervisor
   @Patch(':id/assign-supervisor/:supervisorId')
   assignSupervisor(@Param('id') id: string, @Param('supervisorId') supervisorId: string) {
     return this.teamService.assignSupervisor(id, supervisorId);
-  }
-
-  @Patch(':id/remove-supervisor')
-  removeSupervisor(@Param('id') id: string) {
-    return this.teamService.removeSupervisor(id);
-  }
-
-  // Project
-  @Patch(':id/assign-project/:projectId')
-  assignProject(@Param('id') id: string, @Param('projectId') projectId: string) {
-    return this.teamService.assignProject(id, projectId);
-  }
-
-  @Patch(':id/remove-project')
-  removeProject(@Param('id') id: string) {
-    return this.teamService.removeProject(id);
   }
 }

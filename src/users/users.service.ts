@@ -57,8 +57,13 @@ export class UserService {
   }
 
   async findByUserId(userId: string): Promise<GetUserDto> {
-    const user = await this.userModel.findOne({ userId, isDeleted: false });
-    if (!user) throw new NotFoundException('User not found');
+    let user = await this.userModel.findOne({ userId, isDeleted: false });
+    if (!user) {
+      user = await this.userModel.findOne({ _id: userId, isDeleted: false });
+    }
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
     return this.toGetUserDto(user);
   }
 
@@ -71,13 +76,24 @@ export class UserService {
       delete updateData.password;
     }
 
-    const updated = await this.userModel.findOneAndUpdate(
+    let updated = await this.userModel.findOneAndUpdate(
       { userId, isDeleted: false },
       { ...updateData, updatedAt: new Date() },
       { new: true },
     );
 
-    if (!updated) throw new NotFoundException('User not found to update');
+    if (!updated) {
+      updated = await this.userModel.findOneAndUpdate(
+        { _id: userId, isDeleted: false },
+        { ...updateData, updatedAt: new Date() },
+        { new: true },
+      );
+    }
+
+    if (!updated) {
+      throw new NotFoundException('User not found to update');
+    }
+
     return this.toGetUserDto(updated);
   }
 

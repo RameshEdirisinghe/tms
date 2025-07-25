@@ -12,8 +12,4 @@ export class UpdateTeamDto {
   @IsOptional()
   @IsMongoId({ each: true })
   members?: string[];
-
-  @IsOptional()
-  @IsMongoId()
-  projectId?: string;
 }

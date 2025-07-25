@@ -9,10 +9,6 @@ export class CreateTeamDto {
   supervisorId?: string;
 
   @IsOptional()
-  @IsMongoId()
-  projectId?: string;
-
-  @IsOptional()
   @IsArray()
   @IsMongoId({ each: true })
   members?: string[];

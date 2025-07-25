@@ -14,9 +14,6 @@ export class Team {
   @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
   members: Types.ObjectId[];
 
-  @Prop({ type: Types.ObjectId, ref: 'Project', default: null })
-  projectId: Types.ObjectId;
-
   @Prop({ default: false })
   isDeleted: boolean;
 }

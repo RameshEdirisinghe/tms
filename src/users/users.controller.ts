@@ -1,4 +1,16 @@
-import { Controller, Post, Body, Get, Param, Patch, Delete, NotFoundException, UseGuards, } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Param,
+  Patch,
+  Delete,
+  NotFoundException,
+  UseGuards,
+  ForbiddenException,
+  Request,
+} from '@nestjs/common';
 import { UserService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -10,6 +22,20 @@ import { UserRole } from '../common/enums/role.enum';
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class UsersController {
   constructor(private readonly userService: UserService) {}
+
+  @Get('me')
+  async getMyProfile(@Request() req) {
+    console.log('Fetching profile for user:', req.user);
+    return this.userService.findByUserId(req.user.userId);
+  }
+
+  @Patch('me')
+  async updateMyProfile(
+    @Request() req,
+    @Body() updateData: Partial<CreateUserDto>,
+  ) {
+    return this.userService.update(req.user.userId, updateData);
+  }
 
   @Post()
   @Roles(UserRole.SuperAdmin, UserRole.Moderator)
@@ -45,10 +71,25 @@ export class UsersController {
   @Patch(':userId')
   @Roles(UserRole.SuperAdmin, UserRole.Moderator)
   async updateUser(
+    @Request() req,
     @Param('userId') userId: string,
     @Body() updateData: Partial<CreateUserDto>,
   ) {
-    return this.userService.update(userId, updateData);
+    const currentUser = req.user;
+
+    if (currentUser.role === UserRole.SuperAdmin) {
+      return this.userService.update(userId, updateData);
+    }
+
+    if (currentUser.role === UserRole.Moderator) {
+      const targetUser = await this.userService.findByUserId(userId);
+      if (targetUser.userRole === UserRole.SuperAdmin) {
+        throw new ForbiddenException('Moderator cannot modify SuperAdmin user');
+      }
+      return this.userService.update(userId, updateData);
+    }
+
+    throw new ForbiddenException('You are not allowed to update this user');
   }
 
   @Patch(':userId/reactivate')

@@ -13,7 +13,13 @@ export class TeamService {
   }
 
   async findAll() {
-    return this.teamModel.find({ isDeleted: false }).populate(['supervisorId', 'members', 'projectId']);
+    console.log("executed findAll method");
+    const teams = await this.teamModel.find({ isDeleted: false }).populate(['supervisorId', 'members', 'projectId']);
+    if (!teams || teams.length === 0) {
+      throw new NotFoundException('No teams found');
+    }
+    console.log("teams found:", teams);
+    return teams;
   }
 
   async findOne(id: string) {

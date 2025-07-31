@@ -1,29 +1,32 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { Team, TeamDocument } from './schemas/team.schema';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
 
 @Injectable()
 export class TeamService {
-  constructor(@InjectModel('Team') private readonly teamModel: Model<any>) {}
+  constructor(@InjectModel(Team.name) private readonly teamModel: Model<TeamDocument>) {}
 
   async create(createDto: CreateTeamDto) {
-    return await this.teamModel.create(createDto);
+    return this.teamModel.create(createDto);
   }
 
   async findAll() {
-    console.log("executed findAll method");
-    const teams = await this.teamModel.find({ isDeleted: false }).populate(['supervisorId', 'members', 'projectId']);
+    const teams = await this.teamModel.find({ isDeleted: false }).populate(['supervisorId', 'members']);
     if (!teams || teams.length === 0) {
       throw new NotFoundException('No teams found');
     }
-    console.log("teams found:", teams);
     return teams;
   }
 
   async findOne(id: string) {
-    const team = await this.teamModel.findOne({ _id: id, isDeleted: false }).populate(['supervisorId', 'members', 'projectId']);
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid team ID');
+    }
+
+    const team = await this.teamModel.findOne({ _id: id, isDeleted: false }).populate(['supervisorId', 'members']);
     if (!team) throw new NotFoundException('Team not found');
     return team;
   }
@@ -49,14 +52,26 @@ export class TeamService {
   }
 
   async addMember(teamId: string, userId: string) {
-    return this.teamModel.findByIdAndUpdate(teamId, { $addToSet: { members: userId } }, { new: true });
+    return this.teamModel.findByIdAndUpdate(
+      teamId,
+      { $addToSet: { members: userId } },
+      { new: true },
+    ).populate(['supervisorId', 'members']);
   }
 
   async removeMember(teamId: string, userId: string) {
-    return this.teamModel.findByIdAndUpdate(teamId, { $pull: { members: userId } }, { new: true });
+    return this.teamModel.findByIdAndUpdate(
+      teamId,
+      { $pull: { members: userId } },
+      { new: true },
+    ).populate(['supervisorId', 'members']);
   }
 
   async assignSupervisor(teamId: string, supervisorId: string) {
-    return this.teamModel.findByIdAndUpdate(teamId, { supervisorId }, { new: true });
+    return this.teamModel.findByIdAndUpdate(
+      teamId,
+      { supervisorId },
+      { new: true },
+    ).populate(['supervisorId', 'members']);
   }
 }

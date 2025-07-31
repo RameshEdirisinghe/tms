@@ -1,4 +1,4 @@
-import { IsMongoId, IsOptional, IsString } from 'class-validator';
+import { IsMongoId, IsOptional, IsString, IsArray } from 'class-validator';
 
 export class UpdateTeamDto {
   @IsOptional()
@@ -10,6 +10,7 @@ export class UpdateTeamDto {
   supervisorId?: string;
 
   @IsOptional()
+  @IsArray()
   @IsMongoId({ each: true })
   members?: string[];
 }

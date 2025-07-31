@@ -9,7 +9,7 @@ export class Team {
   name: string;
 
   @Prop({ type: Types.ObjectId, ref: 'User', default: null })
-  supervisorId: Types.ObjectId;
+  supervisorId?: Types.ObjectId;
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
   members: Types.ObjectId[];

@@ -1,13 +1,8 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { ProjectStatus } from '../../common/enums/projectstatus.enum';
 
 export type ProjectDocument = Project & Document;
-
-export enum ProjectStatus {
-  Ongoing = 'Ongoing',
-  Completed = 'Completed',
-  OnHold = 'On Hold',
-}
 
 @Schema({ timestamps: true })
 export class Project {

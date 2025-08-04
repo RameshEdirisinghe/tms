@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { BootstrapService } from './bootstrap.service';
 import { TeamModule } from './teams/teams.module';
 import { ProjectModule } from './projects/projects.module';
+import { KanbanItemModule } from './kanbanItem/kanban-items.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { ProjectModule } from './projects/projects.module';
     AuthModule,
     TeamModule,
     ProjectModule,
+    KanbanItemModule,
   ],
   providers: [BootstrapService],
 })

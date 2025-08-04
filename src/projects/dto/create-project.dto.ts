@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty, IsOptional, IsDateString, IsEnum, IsArray } from 'class-validator';
-import { ProjectStatus } from '../schemas/project.schema';
 import { Types } from 'mongoose';
+import { ProjectStatus } from '../../common/enums/projectstatus.enum';
 
 export class CreateProjectDto {
   @IsString()

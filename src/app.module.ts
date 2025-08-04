@@ -7,6 +7,7 @@ import { BootstrapService } from './bootstrap.service';
 import { TeamModule } from './teams/teams.module';
 import { ProjectModule } from './projects/projects.module';
 import { KanbanItemModule } from './kanbanItem/kanban-items.module';
+import { PlatformScoreModule } from './platform-score/platform-score.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { KanbanItemModule } from './kanbanItem/kanban-items.module';
     TeamModule,
     ProjectModule,
     KanbanItemModule,
+    PlatformScoreModule,
   ],
   providers: [BootstrapService],
 })

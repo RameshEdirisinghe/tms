@@ -15,18 +15,37 @@ export class ChatService {
   }
 
   async findAll(): Promise<Chat[]> {
-    return this.chatModel.find().populate('teamId').populate('senderId').exec();
+    return this.chatModel
+      .find({ isDeleted: false })
+      .populate('teamId')
+      .populate('senderId')
+      .exec();
   }
 
   async findOne(id: string): Promise<Chat> {
-    const chat = await this.chatModel.findById(id).populate('teamId').populate('senderId');
-    if (!chat) throw new NotFoundException('chat not found');
+    const chat = await this.chatModel
+      .findOne({ _id: id, isDeleted: false })
+      .populate('teamId')
+      .populate('senderId');
+    if (!chat) throw new NotFoundException('Chat not found');
     return chat;
+  }
+
+  async findTeamChat(teamId: string): Promise<Chat[]> {
+    return this.chatModel
+      .find({ teamId, isDeleted: false })
+      .populate('teamId')
+      .populate('senderId')
+      .exec();
   }
 
   async update(id: string, updateChatDto: UpdateChatDto): Promise<Chat> {
     const updated = await this.chatModel
-      .findByIdAndUpdate(id, { ...updateChatDto, updatedAt: new Date() }, { new: true })
+      .findOneAndUpdate(
+        { _id: id, isDeleted: false },
+        { ...updateChatDto, updatedAt: new Date() },
+        { new: true }
+      )
       .populate('teamId')
       .populate('senderId');
     if (!updated) throw new NotFoundException('Chat not found');
@@ -34,7 +53,11 @@ export class ChatService {
   }
 
   async remove(id: string): Promise<void> {
-    const deleted = await this.chatModel.findByIdAndDelete(id);
-    if (!deleted) throw new NotFoundException('chat not found');
+    const updated = await this.chatModel.findOneAndUpdate(
+      { _id: id, isDeleted: false },
+      { isDeleted: true },
+      { new: true }
+    );
+    if (!updated) throw new NotFoundException('Chat not found');
   }
 }

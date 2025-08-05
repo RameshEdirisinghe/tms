@@ -27,7 +27,9 @@ export class ChatController {
     UserRole.User,
     UserRole.Supervisor,
   )
-  create(@Body() dto: CreateChatDto) {}
+  create(@Body() dto: CreateChatDto) {
+    return this.chatService.create(dto);
+  }
 
   @Get()
   @Roles(
@@ -37,7 +39,9 @@ export class ChatController {
     UserRole.Supervisor,
     UserRole.Admin,
   )
-  findAll() {}
+  findAll() {
+    return this.chatService.findAll();
+  }
 
   @Get(':id')
   @Roles(
@@ -47,7 +51,9 @@ export class ChatController {
     UserRole.Admin,
     UserRole.Supervisor,
   )
-  findOne(@Param('id') id: string) {}
+  findOne(@Param('id') id: string) {
+    return this.chatService.findOne(id);
+  }
 
   @Get('/team/:id')
   @Roles(
@@ -56,14 +62,20 @@ export class ChatController {
     UserRole.User,
     UserRole.Admin,
     UserRole.Supervisor)
-  findTeamChat(@Param('id') id: string) {}
+  findTeamChat(@Param('id') id: string) {
+    return this.chatService.findTeamChat(id);
+  }
 
   @Patch(':id')
   @Roles(UserRole.SuperAdmin, UserRole.Moderator)
-  update(@Param('id') id: string, @Body() dto: UpdateChatDto) {}
+  update(@Param('id') id: string, @Body() dto: UpdateChatDto) {
+    return this.chatService.update(id, dto);
+  }
 
   @Delete(':id')
   @Roles(UserRole.SuperAdmin, UserRole.Moderator)
-  remove(@Param('id') id: string) {}
+  remove(@Param('id') id: string) {
+    return this.chatService.remove(id);
+  }
 
 }

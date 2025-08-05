@@ -12,17 +12,8 @@ export class Project {
   @Prop()
   description: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'User' })
-  supervisorId: Types.ObjectId;
-
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Team' }], default: [] })
   teams: Types.ObjectId[];
-
-  @Prop()
-  assignedDate: Date;
-
-  @Prop()
-  dueDate: Date;
 
   @Prop({ type: String, enum: ProjectStatus, default: ProjectStatus.Ongoing })
   status: ProjectStatus;

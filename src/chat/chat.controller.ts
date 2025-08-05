@@ -49,6 +49,15 @@ export class ChatController {
   )
   findOne(@Param('id') id: string) {}
 
+  @Get('/team/:id')
+  @Roles(
+    UserRole.SuperAdmin,
+    UserRole.Moderator,
+    UserRole.User,
+    UserRole.Admin,
+    UserRole.Supervisor)
+  findTeamChat(@Param('id') id: string) {}
+
   @Patch(':id')
   @Roles(UserRole.SuperAdmin, UserRole.Moderator)
   update(@Param('id') id: string, @Body() dto: UpdateChatDto) {}

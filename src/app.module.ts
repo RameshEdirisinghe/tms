@@ -8,6 +8,7 @@ import { TeamModule } from './teams/teams.module';
 import { ProjectModule } from './projects/projects.module';
 import { KanbanItemModule } from './kanbanItem/kanban-items.module';
 import { PlatformScoreModule } from './platform-score/platform-score.module';
+import { ChatModule } from './chat/chat.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { PlatformScoreModule } from './platform-score/platform-score.module';
     ProjectModule,
     KanbanItemModule,
     PlatformScoreModule,
+    ChatModule
   ],
   providers: [BootstrapService],
 })

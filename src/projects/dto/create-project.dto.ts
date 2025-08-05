@@ -1,5 +1,11 @@
-import { IsString, IsNotEmpty, IsOptional, IsDateString, IsEnum, IsArray } from 'class-validator';
-import { Types } from 'mongoose';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsEnum,
+  IsArray,
+  IsMongoId,
+} from 'class-validator';
 import { ProjectStatus } from '../../common/enums/projectstatus.enum';
 
 export class CreateProjectDto {
@@ -11,20 +17,10 @@ export class CreateProjectDto {
   @IsOptional()
   description?: string;
 
-  @IsNotEmpty()
-  supervisorId: Types.ObjectId;
-
   @IsArray()
+  @IsMongoId({ each: true })
   @IsOptional()
-  teams?: Types.ObjectId[];
-
-  @IsDateString()
-  @IsOptional()
-  assignedDate?: string;
-
-  @IsDateString()
-  @IsOptional()
-  dueDate?: string;
+  teams?: string[];
 
   @IsEnum(ProjectStatus)
   @IsOptional()

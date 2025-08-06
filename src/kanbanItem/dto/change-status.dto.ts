@@ -1,10 +1,10 @@
-import { IsEnum, IsString } from 'class-validator';
+import { IsEnum, IsMongoId } from 'class-validator';
 import { KanbanItemStatus } from '../../common/enums/kanbanItemStatus.enum';
 
 export class ChangeStatusDto {
-  @IsEnum(KanbanItemStatus, { message: 'Invalid status value' })
+  @IsEnum(KanbanItemStatus)
   status: KanbanItemStatus;
 
-  @IsString({ message: 'changerId must be a string' })
+  @IsMongoId()
   changerId: string;
 }

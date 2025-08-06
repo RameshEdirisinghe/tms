@@ -1,75 +1,64 @@
 import {
-  Body,
   Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
   Post,
-  UseGuards,
-  UsePipes,
-  ValidationPipe,
+  Get,
+  Patch,
+  Delete,
+  Param,
+  Body,
 } from '@nestjs/common';
 import { KanbanItemService } from './kanban-item.service';
 import { CreateKanbanItemDto } from './dto/create-kanban-item.dto';
 import { UpdateKanbanItemDto } from './dto/update-kanban-item.dto';
+import { AssignMembersDto } from './dto/assign-members.dto';
 import { ChangeStatusDto } from './dto/change-status.dto';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { UserRole } from '../common/enums/role.enum';
 
 @Controller('kanban-items')
-@UseGuards(RolesGuard)
-@UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
 export class KanbanItemController {
-  constructor(private readonly service: KanbanItemService) {}
+  constructor(private readonly kanbanItemService: KanbanItemService) {}
 
   @Post()
-  @Roles(UserRole.SuperAdmin, UserRole.Moderator, UserRole.Supervisor, UserRole.User)
-  create(@Body() dto: CreateKanbanItemDto) {
-    return this.service.create(dto);
-  }
-
-  @Get('/:id')
-  @Roles(UserRole.SuperAdmin, UserRole.Moderator, UserRole.Supervisor, UserRole.User)
-  findOne(@Param('id') id: string) {
-    return this.service.findById(id);
+  create(@Body() createDto: CreateKanbanItemDto) {
+    return this.kanbanItemService.create(createDto);
   }
 
   @Get('team/:teamId')
-  @Roles(UserRole.SuperAdmin, UserRole.Moderator, UserRole.Admin, UserRole.Supervisor, UserRole.User)
-  findAllByTeam(@Param('teamId') teamId: string) {
-    return this.service.findByTeam(teamId);
+  findByTeam(@Param('teamId') teamId: string) {
+    return this.kanbanItemService.findByTeam(teamId);
   }
 
-  @Patch('assign/:id')
-  @Roles(UserRole.SuperAdmin, UserRole.Moderator, UserRole.Supervisor, UserRole.User)
+  @Get(':id')
+  findById(@Param('id') id: string) {
+    return this.kanbanItemService.findById(id);
+  }
+
+  @Patch(':id/assign')
   assignMembers(
     @Param('id') id: string,
-    @Body('assignedTo') assignedTo: string[],
+    @Body() assignDto: AssignMembersDto,
   ) {
-    return this.service.assignMembers(id, assignedTo);
+    return this.kanbanItemService.assignMembers(id, assignDto.assignedTo);
   }
 
-  @Patch('status/:id')
-  @Roles(UserRole.SuperAdmin, UserRole.Moderator, UserRole.Supervisor, UserRole.User)
-  async changeStatus(
+  @Patch(':id/status')
+  changeStatus(
     @Param('id') id: string,
     @Body() changeStatusDto: ChangeStatusDto,
   ) {
     const { status, changerId } = changeStatusDto;
-    return this.service.changeStatus(id, status, changerId);
+    return this.kanbanItemService.changeStatus(id, status, changerId);
   }
 
   @Patch(':id')
-  @Roles(UserRole.SuperAdmin, UserRole.Moderator, UserRole.Supervisor, UserRole.User)
-  update(@Param('id') id: string, @Body() dto: UpdateKanbanItemDto) {
-    return this.service.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateKanbanItemDto,
+  ) {
+    return this.kanbanItemService.update(id, updateDto);
   }
 
   @Delete(':id')
-  @Roles(UserRole.SuperAdmin, UserRole.Moderator)
   softDelete(@Param('id') id: string) {
-    return this.service.softDelete(id);
+    return this.kanbanItemService.softDelete(id);
   }
 }

@@ -3,9 +3,13 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ActivityLogService } from './activity-log.service';
 import { ActivityLogController } from './activity-log.controller';
 import { ActivityLog, ActivityLogSchema } from './schemas/activity-log.schema';
+import { PlatformScoreModule } from '../platform-score/platform-score.module';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: ActivityLog.name, schema: ActivityLogSchema }])],
+  imports: [
+    MongooseModule.forFeature([{ name: ActivityLog.name, schema: ActivityLogSchema }]),
+    PlatformScoreModule,
+  ],
   controllers: [ActivityLogController],
   providers: [ActivityLogService],
 })

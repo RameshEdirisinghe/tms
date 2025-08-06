@@ -9,12 +9,14 @@ import { KanbanItem, KanbanItemDocument } from './schemas/kanban-item.schema';
 import { CreateKanbanItemDto } from './dto/create-kanban-item.dto';
 import { UpdateKanbanItemDto } from './dto/update-kanban-item.dto';
 import { KanbanItemStatus } from '../common/enums/kanbanItemStatus.enum';
+import { PlatformScoreService } from '../platform-score/platform-score.service';
 
 @Injectable()
 export class KanbanItemService {
   constructor(
     @InjectModel(KanbanItem.name)
     private readonly model: Model<KanbanItemDocument>,
+    private readonly platformScoreService: PlatformScoreService,
   ) {}
 
   async create(dto: CreateKanbanItemDto) {
@@ -22,32 +24,35 @@ export class KanbanItemService {
     return item.save();
   }
 
+  async findByTeam(teamId: string) {
+    return this.model
+      .find({ teamId, isDeleted: false })
+      .populate('assignedTo', 'fullName email')
+      .populate('assignedBy', 'fullName email')
+      .populate('supervisorId', 'fullName email')
+      .populate('createdBy', 'fullName email');
+  }
+
   async findById(id: string) {
     const item = await this.model
       .findOne({ _id: id, isDeleted: false })
       .populate('assignedTo', 'fullName email')
       .populate('assignedBy', 'fullName email')
-      .populate('supervisorId', 'fullName email');
+      .populate('supervisorId', 'fullName email')
+      .populate('createdBy', 'fullName email');
 
-    if (!item) {
-      throw new NotFoundException('Kanban Item not found');
-    }
+    if (!item) throw new NotFoundException('Kanban Item not found');
 
     return item;
   }
 
-  async findByTeam(teamId: string) {
-    return this.model
-      .find({ teamId, isDeleted: false })
-      .populate('assignedTo', 'fullName email');
-  }
-
   async assignMembers(id: string, assignedTo: string[]) {
     const item = await this.model.findById(id);
-    if (!item || item.isDeleted)
+    if (!item || item.isDeleted) {
       throw new NotFoundException('Kanban Item not found');
+    }
 
-    item.assignedTo = assignedTo.map((id) => new Types.ObjectId(id));
+    item.assignedTo = assignedTo.map((userId) => new Types.ObjectId(userId));
     return item.save();
   }
 
@@ -62,30 +67,39 @@ export class KanbanItemService {
 
     const assignedBy = item.assignedBy?.toString();
     const supervisorId = item.supervisorId?.toString();
-    const assignedTo = item.assignedTo;
+    const assignedTo = item.assignedTo.map((u) => u.toString());
 
-    if (!changerObj.equals(assignedBy)) {
-      if (!changerObj.equals(supervisorId)) {
-        for (const assignee of assignedTo) {
-          if (!changerObj.equals(assignee)) {
-            throw new ForbiddenException(
-              'Only assigned user, assigner or supervisor can update status',
-            );
-          }
-        }
-      }
+    const isChangerValid =
+      changerObj.equals(assignedBy) ||
+      changerObj.equals(supervisorId) ||
+      assignedTo.includes(changerId);
+
+    if (!isChangerValid) {
+      throw new ForbiddenException(
+        'Only assigned user, assigner or supervisor can update status',
+      );
     }
 
     item.status = status;
     await item.save();
 
-    return { message: 'Status updated successfully', status: item.status };
+    const populatedItem = await this.findById(id);
+    const members = populatedItem.assignedTo;
+
+    for (const member of members) {
+      await this.platformScoreService.increaseKanbanScore(
+        member._id.toString(),
+      );
+    }
+
+    return {
+      message: 'Status updated successfully',
+      status: item.status,
+    };
   }
 
   async update(id: string, dto: UpdateKanbanItemDto) {
-    const item = await this.model.findByIdAndUpdate(id, dto, {
-      new: true,
-    });
+    const item = await this.model.findByIdAndUpdate(id, dto, { new: true });
     if (!item) throw new NotFoundException('Kanban Item not found');
     return item;
   }

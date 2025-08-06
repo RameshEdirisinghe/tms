@@ -1,73 +1,133 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
 import { PlatformScore } from './schemas/platform-score.schema';
-import { Model } from 'mongoose';
-import * as moment from 'moment-timezone';
+import { Cron } from '@nestjs/schedule';
 
 @Injectable()
 export class PlatformScoreService {
   constructor(
     @InjectModel(PlatformScore.name)
-    private readonly model: Model<PlatformScore>,
+    private readonly platformScoreModel: Model<PlatformScore>,
   ) {}
 
-  async getByUser(userId: string) {
-    return this.model.find({ userId }).sort({ date: -1 }).exec();
-  }
+  async increaseLoginScore(userId: string) {
+    const userObjectId = new Types.ObjectId(userId);
+    const now = new Date();
+    const startOfDay = new Date(now.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(now.setHours(23, 59, 59, 999));
 
-  async getTodayScore(userId: string) {
-    const todayStart = moment().startOf('day').toDate();
-    const todayEnd = moment().endOf('day').toDate();
-
-    const record = await this.model.findOne({
-      userId,
-      date: { $gte: todayStart, $lte: todayEnd },
+    const score = await this.platformScoreModel.findOne({
+      userId: userObjectId,
+      date: { $gte: startOfDay, $lte: endOfDay },
     });
 
-    if (!record) return { loggedCount: 0 };
-    return {
-      ...record.toObject(),
-      loggedCount: Math.min(record.loggedCount, 4),
-    };
-  }
-
-  async increaseScore(userId: string) {
-    const now = moment().tz('Asia/Colombo');
-    const start = now.clone().set({ hour: 8, minute: 45 });
-    const end = now.clone().set({ hour: 17, minute: 15 });
-
-    if (now.isBefore(start) || now.isAfter(end)) {
-      return { message: 'Outside scoring time' };
-    }
-
-    const todayStart = now.clone().startOf('day').toDate();
-    const todayEnd = now.clone().endOf('day').toDate();
-
-    const today = await this.model.findOne({
-      userId,
-      date: { $gte: todayStart, $lte: todayEnd },
-    });
-
-    if (today) {
-      const lastUpdate = today.updatedAt ? moment(today.updatedAt) : moment(today.date);
-
-      const hoursSinceLastUpdate = now.diff(lastUpdate, 'hours', true);
-
-      if (hoursSinceLastUpdate < 1) {
-        return { message: 'Score recently updated, wait before increasing again' };
-      }
-
-      today.loggedCount = Math.min(today.loggedCount + 1, 4);
-      await today.save();
-      return today;
-    } else {
-      const newRecord = new this.model({
-        userId,
-        date: now.toDate(),
+    if (!score) {
+      await this.platformScoreModel.create({
+        userId: userObjectId,
+        date: new Date(),
         loggedCount: 1,
       });
-      return newRecord.save();
+    } else {
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+
+      if (
+        score.loggedCount < 4 &&
+        (!score.updatedAt || score.updatedAt < oneHourAgo)
+      ) {
+        score.loggedCount = Math.min(score.loggedCount + 1, 4);
+        await score.save();
+      }
     }
   }
 
+  async increaseKanbanScore(userId: string) {
+    const userObjectId = new Types.ObjectId(userId);
+    const today = new Date();
+
+    const score = await this.platformScoreModel.findOne({
+      userId: userObjectId,
+      date: {
+        $gte: new Date(today.setHours(0, 0, 0, 0)),
+        $lte: new Date(today.setHours(23, 59, 59, 999)),
+      },
+    });
+
+    if (!score) {
+      await this.platformScoreModel.create({
+        userId: userObjectId,
+        date: new Date(),
+        kanbanMoveCount: 0.5,
+      });
+    } else {
+      if (score.kanbanMoveCount < 1) {
+        score.kanbanMoveCount = Math.min(score.kanbanMoveCount + 0.5, 1);
+        await score.save();
+      }
+    }
+  }
+
+  async increaseActivityLogScore(userId: string, count: number) {
+    const userObjectId = new Types.ObjectId(userId);
+    const now = new Date();
+    const startOfDay = new Date(now.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(now.setHours(23, 59, 59, 999));
+
+    let score = await this.platformScoreModel.findOne({
+      userId: userObjectId,
+      date: { $gte: startOfDay, $lte: endOfDay },
+    });
+
+    const cappedCount = Math.min(count, 5);
+
+    if (!score) {
+      await this.platformScoreModel.create({
+        userId: userObjectId,
+        date: new Date(),
+        activityLogsCount: cappedCount,
+      });
+    } else {
+      score.activityLogsCount = cappedCount;
+      await score.save();
+    }
+  }
+
+  @Cron('30 17 * * *') // Runs every day at 5:30 PM
+  async calculatePerformancePercentage() {
+    const now = new Date();
+    const startOfDay = new Date(now.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(now.setHours(23, 59, 59, 999));
+
+    const todayScores = await this.platformScoreModel.find({
+      date: { $gte: startOfDay, $lte: endOfDay },
+    });
+
+    for (const score of todayScores) {
+      if (score.performancePercentage === 0) {
+        const total =
+          (score.loggedCount ?? 0) +
+          (score.kanbanMoveCount ?? 0) +
+          (score.activityLogsCount ?? 0);
+
+        score.performancePercentage = Math.min(
+          Math.round((total / 10) * 100),
+          100,
+        );
+
+        await score.save();
+      }
+    }
+
+    console.log(
+      "Performance percentages updated for today's records at 5.30 PM",
+    );
+  }
+
+  async getByUser(userId: string) {
+    const userObjectId = new Types.ObjectId(userId);
+    return this.platformScoreModel
+      .find({ userId: userObjectId })
+      .sort({ date: -1 })
+      .select('_id userId date performancePercentage');
+  }
 }

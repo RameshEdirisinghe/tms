@@ -1,38 +1,48 @@
-import { IsString, IsNotEmpty, IsEnum, IsOptional, IsArray, IsDateString } from 'class-validator';
-import { Types } from 'mongoose';
+import { IsArray, IsDate, IsEnum, IsMongoId, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { KanbanItemStatus } from '../../common/enums/kanbanItemStatus.enum';
 import { KanbanItemPriority } from '../../common/enums/kanbanItemPriority.enum';
+import { Type } from 'class-transformer';
 
 export class CreateKanbanItemDto {
-  @IsNotEmpty()
-  teamId: Types.ObjectId;
+  @IsMongoId()
+  teamId: string;
 
   @IsString()
+  @IsNotEmpty()
   title: string;
 
   @IsOptional()
   @IsString()
   description?: string;
 
+  @IsArray()
+  @IsMongoId({ each: true })
   @IsOptional()
-  assignedTo?: Types.ObjectId[];
+  assignedTo?: string[];
 
-  @IsOptional()
+  @IsMongoId()
+  assignedBy: string;
+
+  @IsMongoId()
+  supervisorId: string;
+
   @IsEnum(KanbanItemStatus)
+  @IsOptional()
   status?: KanbanItemStatus;
 
-  @IsOptional()
   @IsArray()
+  @IsOptional()
   tags?: string[];
 
-  @IsOptional()
   @IsEnum(KanbanItemPriority)
-  priority?: string;
+  @IsOptional()
+  priority?: KanbanItemPriority;
 
   @IsOptional()
-  @IsDateString()
-  dueDate?: string;
+  @Type(() => Date)
+  @IsDate()
+  dueDate?: Date;
 
-  @IsNotEmpty()
-  createdBy: Types.ObjectId;
+  @IsMongoId()
+  createdBy: string;
 }

@@ -9,9 +9,19 @@ export class PlatformScore extends Document {
   @Prop({ type: Date, required: true })
   date: Date;
 
-  @Prop({ type: Number, default: 1 })
+  @Prop({ type: Number, default: 0 })
   loggedCount: number;
 
+  @Prop({ type: Number, default: 0 })
+  kanbanMoveCount: number;
+
+  @Prop({ type: Number, default: 0 })
+  activityLogsCount: number;
+
+  @Prop({ type: Number, default: 0 })
+  performancePercentage: number;
+
+  createdAt?: Date;
   updatedAt?: Date;
 }
 

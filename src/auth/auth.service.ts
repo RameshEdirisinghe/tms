@@ -7,42 +7,36 @@ import { UserRole } from '../common/enums/role.enum';
 
 @Injectable()
 export class AuthService {
-
   constructor(
-    private usersService: UserService,
-    private jwtService: JwtService,
-    private platformScoreService: PlatformScoreService,
+    private readonly usersService: UserService,
+    private readonly jwtService: JwtService,
+    private readonly platformScoreService: PlatformScoreService,
   ) {}
 
   async validateUser(email: string, password: string) {
     const user = await this.usersService.findByEmail(email);
+    if (!user) return null;
 
-    if (!user) {
-      return null;
-    }
     const isMatch = await bcrypt.compare(password, user.passwordHash);
+    if (!isMatch) return null;
 
-    if (isMatch) {
-      const { passwordHash, ...result } = user.toObject();
-      return result;
-    }
-    return null;
+    const { passwordHash, ...result } = user.toObject();
+    return result;
   }
 
   async login(user: any) {
     const payload = { email: user.email, sub: user._id, role: user.userRole };
 
-    if (user.role === UserRole.User){
-      await this.platformScoreService.increaseScore(user.userId);
+    if (user.userRole === UserRole.User) {
+      await this.platformScoreService.increaseLoginScore(user._id.toString());
     }
 
     return {
       access_token: this.jwtService.sign(payload),
       user: {
-        id: user.userId,
+        id: user._id,
         email: user.email,
         role: user.userRole,
-        userRole: user.userRole,
       },
     };
   }

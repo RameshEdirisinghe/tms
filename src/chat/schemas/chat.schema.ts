@@ -18,6 +18,9 @@ export class Chat {
   @Prop({ type: Types.ObjectId, ref: 'Team' })
   teamId: Types.ObjectId;
 
+  @Prop({ type: Types.ObjectId, ref: 'User' })
+  receiverID: Types.ObjectId;
+
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   senderId: Types.ObjectId;
 

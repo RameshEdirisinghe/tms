@@ -66,6 +66,16 @@ export class ChatController {
     return this.chatService.findTeamChat(id);
   }
 
+  @Get('/admin/:id')
+  @Roles(
+    UserRole.SuperAdmin,
+    UserRole.Moderator,
+    UserRole.User,
+    UserRole.Supervisor)
+  findAdminChat(@Param('id') id: string) {
+    return this.chatService.findAdminChat(id);
+  }
+
   @Patch(':id')
   @Roles(UserRole.SuperAdmin, UserRole.Moderator)
   update(@Param('id') id: string, @Body() dto: UpdateChatDto) {

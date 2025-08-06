@@ -66,4 +66,30 @@ export class PlatformScoreService {
     }
   }
 
+  async increaseActivityLogScore(userId: string, count: number) {
+    const userObjectId = new Types.ObjectId(userId);
+    const now = new Date();
+    const startOfDay = new Date(now.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(now.setHours(23, 59, 59, 999));
+
+    let score = await this.platformScoreModel.findOne({
+      userId: userObjectId,
+      date: { $gte: startOfDay, $lte: endOfDay },
+    });
+
+    const cappedCount = Math.min(count, 5);
+
+    if (!score) {
+      await this.platformScoreModel.create({
+        userId: userObjectId,
+        date: new Date(),
+        activityLogsCount: cappedCount,
+      });
+    } else {
+      score.activityLogsCount = cappedCount;
+      await score.save();
+    }
+  }
+
+
 }

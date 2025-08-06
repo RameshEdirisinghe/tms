@@ -13,16 +13,17 @@ import { UpdateActivityLogDto } from './dto/update-activity-log.dto';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { UserRole } from '../common/enums/role.enum';
+import { AuthGuard } from '@nestjs/passport';
 
+@UseGuards(AuthGuard('jwt'), RolesGuard)
 @Controller('activity-logs')
-@UseGuards(RolesGuard)
 export class ActivityLogController {
-  constructor(private readonly service: ActivityLogService) {}
+  constructor(private readonly activityLogService: ActivityLogService) {}
 
   @Post()
   @Roles(UserRole.User)
-  create(@Body() dto: CreateActivityLogDto) {
-    return this.service.create(dto);
+  createActivityLog(@Body() createDto: CreateActivityLogDto) {
+    return this.activityLogService.create(createDto);
   }
 
   @Get('user/:userId')
@@ -33,13 +34,16 @@ export class ActivityLogController {
     UserRole.User,
     UserRole.UniversityCoordinator,
   )
-  findByUserId(@Param('userId') userId: string) {
-    return this.service.findByUserId(userId);
+  getActivityLogsByUserId(@Param('userId') userId: string) {
+    return this.activityLogService.findByUserId(userId);
   }
 
   @Patch(':id')
   @Roles(UserRole.User)
-  update(@Param('id') id: string, @Body() dto: UpdateActivityLogDto) {
-    return this.service.update(id, dto);
+  updateActivityLog(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateActivityLogDto,
+  ) {
+    return this.activityLogService.update(id, updateDto);
   }
 }

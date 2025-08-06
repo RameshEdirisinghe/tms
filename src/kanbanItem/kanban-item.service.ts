@@ -10,7 +10,6 @@ import { CreateKanbanItemDto } from './dto/create-kanban-item.dto';
 import { UpdateKanbanItemDto } from './dto/update-kanban-item.dto';
 import { KanbanItemStatus } from '../common/enums/kanbanItemStatus.enum';
 import { PlatformScoreService } from '../platform-score/platform-score.service';
-import { UserService } from '../users/users.service';
 
 @Injectable()
 export class KanbanItemService {
@@ -88,7 +87,9 @@ export class KanbanItemService {
     const members = populatedItem.assignedTo;
 
     for (const member of members) {
-      await this.platformScoreService.increaseKanbanScore(member._id.toString());
+      await this.platformScoreService.increaseKanbanScore(
+        member._id.toString(),
+      );
     }
 
     return {

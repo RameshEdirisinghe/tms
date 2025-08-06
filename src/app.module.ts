@@ -12,6 +12,7 @@ import { ActivityLogModule } from './activity-log/activity-log.module';
 import { ChatModule } from './chat/chat.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AnnouncementModule } from './announcement/announcement.module';
+import { LeaveModule } from './leave/leave.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { AnnouncementModule } from './announcement/announcement.module';
     ActivityLogModule,
     ChatModule,
     AnnouncementModule,
+    LeaveModule,
   ],
   providers: [BootstrapService],
 })

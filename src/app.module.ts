@@ -11,6 +11,8 @@ import { PlatformScoreModule } from './platform-score/platform-score.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
 import { ChatModule } from './chat/chat.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AnnouncementModule } from './announcement/announcement.module';
+import { LeaveModule } from './leave/leave.module';
 
 @Module({
   imports: [
@@ -30,7 +32,9 @@ import { ScheduleModule } from '@nestjs/schedule';
     KanbanItemModule,
     PlatformScoreModule,
     ActivityLogModule,
-    ChatModule
+    ChatModule,
+    AnnouncementModule,
+    LeaveModule,
   ],
   providers: [BootstrapService],
 })

@@ -1,7 +1,7 @@
-import { IsArray, IsDateString, IsEnum, IsOptional, IsString } from 'class-validator';
-import { Types } from 'mongoose';
+import { IsArray, IsBoolean, IsDate, IsEnum, IsMongoId, IsOptional, IsString } from 'class-validator';
 import { KanbanItemStatus } from '../../common/enums/kanbanItemStatus.enum';
 import { KanbanItemPriority } from '../../common/enums/kanbanItemPriority.enum';
+import { Type } from 'class-transformer';
 
 export class UpdateKanbanItemDto {
   @IsOptional()
@@ -13,7 +13,13 @@ export class UpdateKanbanItemDto {
   description?: string;
 
   @IsOptional()
-  assignedTo?: Types.ObjectId[];
+  @IsArray()
+  @IsMongoId({ each: true })
+  assignedTo?: string[];
+
+  @IsOptional()
+  @IsMongoId()
+  supervisorId?: string;
 
   @IsOptional()
   @IsEnum(KanbanItemStatus)
@@ -25,9 +31,14 @@ export class UpdateKanbanItemDto {
 
   @IsOptional()
   @IsEnum(KanbanItemPriority)
-  priority?: string;
+  priority?: KanbanItemPriority;
 
   @IsOptional()
-  @IsDateString()
-  dueDate?: string;
+  @Type(() => Date)
+  @IsDate()
+  dueDate?: Date;
+
+  @IsOptional()
+  @IsBoolean()
+  isDeleted?: boolean;
 }

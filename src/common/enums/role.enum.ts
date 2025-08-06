@@ -6,4 +6,3 @@ export enum UserRole {
   UniversityCoordinator = 'UniversityCoordinator',
   User = 'User',
 }
-

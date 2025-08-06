@@ -29,6 +29,7 @@ export class ActivityLogController {
   @Get('user/:userId')
   @Roles(
     UserRole.SuperAdmin,
+    UserRole.Admin,
     UserRole.Moderator,
     UserRole.Supervisor,
     UserRole.User,

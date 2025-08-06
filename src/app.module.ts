@@ -10,7 +10,7 @@ import { KanbanItemModule } from './kanbanItem/kanban-items.module';
 import { PlatformScoreModule } from './platform-score/platform-score.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
 import { ChatModule } from './chat/chat.module';
-
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -22,6 +22,7 @@ import { ChatModule } from './chat/chat.module';
         uri: configService.get<string>('MONGO_URI') as string,
       }),
     }),
+    ScheduleModule.forRoot(),
     UsersModule,
     AuthModule,
     TeamModule,

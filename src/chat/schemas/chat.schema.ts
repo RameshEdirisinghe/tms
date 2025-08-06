@@ -1,36 +1,21 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { ChatType } from '../../common/enums/chatType.enum';
 
 export type ChatDocument = Chat & Document;
 
-
-
-export enum ChatType {
-  Team = 'team',
-  Admin = 'admin',
-}
-
 @Schema({ timestamps: true })
 export class Chat {
-  @Prop({ type: String, enum: ChatType, required: true })
-  type: ChatType;
+  @Prop({ type: String, enum: ChatType, required: true, trim: true })
+  chatType: ChatType;
 
-  @Prop({ type: Types.ObjectId, ref: 'Team' })
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
+  users: Types.ObjectId[];
+
+  @Prop({ type:Types.ObjectId, ref: 'Team' })
   teamId: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User' })
-  receiverID: Types.ObjectId;
-
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
-  senderId: Types.ObjectId;
-
-  @Prop({ required: true })
-  content: string;
-
-  @Prop()
-  attachment: string;
-
-  @Prop({ default: false })
+  @Prop({ type: Boolean })
   isDeleted: boolean;
 }
 

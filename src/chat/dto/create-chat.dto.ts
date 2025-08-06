@@ -1,25 +1,17 @@
-import { ChatType } from '../schemas/chat.schema';
 import { IsBoolean, IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { Types } from 'mongoose';
+import { ChatType } from '../../common/enums/chatType.enum';
 
 export class CreateChatDto{
   @IsEnum(ChatType)
   @IsNotEmpty()
-  type: ChatType;
+  chatType: ChatType;
+
+  @IsNotEmpty()
+  users: Types.ObjectId[];
 
   @IsOptional()
   teamId: Types.ObjectId;
-
-  @IsNotEmpty()
-  senderId: Types.ObjectId;
-
-  @IsString()
-  @IsNotEmpty()
-  content: string;
-
-  @IsString()
-  @IsOptional()
-  attachment:string;
 
   @IsBoolean()
   @IsOptional()

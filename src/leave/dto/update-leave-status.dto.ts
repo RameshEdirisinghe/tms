@@ -1,6 +1,7 @@
 import { IsEnum } from 'class-validator';
+import { LeaveStatus } from '../../common/enums/LeaveStatus.enum';
 
 export class UpdateLeaveStatusDto {
-  @IsEnum(['Pending', 'Approved', 'Rejected'])
-  leaveStatus: string;
+  @IsEnum(LeaveStatus)
+  leaveStatus: LeaveStatus;
 }

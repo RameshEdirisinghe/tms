@@ -1,5 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { LeaveType } from '../../common/enums/leaveType.enum';
+import { LeaveStatus } from '../../common/enums/LeaveStatus.enum';
 
 export type LeaveDocument = Leave & Document;
 
@@ -8,8 +10,8 @@ export class Leave {
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   userId: Types.ObjectId;
 
-  @Prop({ enum: ['Sick Leave', 'Casual Leave', 'Emergency', 'Half Day'], required: true })
-  leaveType: string;
+  @Prop({ enum: Object.values(LeaveType), required: true })
+  leaveType: LeaveType;
 
   @Prop({ required: true })
   cause: string;
@@ -26,8 +28,8 @@ export class Leave {
   @Prop()
   timeTo?: string;
 
-  @Prop({ enum: ['Pending', 'Approved', 'Rejected', 'Withdrawn'], default: 'Pending' })
-  leaveStatus: string;
+  @Prop({ enum: Object.values(LeaveStatus), default: LeaveStatus.PENDING })
+  leaveStatus: LeaveStatus;
 }
 
 export const LeaveSchema = SchemaFactory.createForClass(Leave);

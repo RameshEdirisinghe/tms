@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Chat, ChatDocument} from './schemas/chat.schema';
+import { Chat, ChatDocument } from './schemas/chat.schema';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
 import { ChatType } from '../common/enums/chatType.enum';
@@ -17,8 +17,8 @@ export class ChatService {
 
     const chat = new this.chatModel({
       chatType,
-      users,
-      teamId,
+      users: users || [], // Ensure users is an array, default to empty if not provided
+      teamId: teamId || null, // Handle optional teamId
       isDeleted: false,
     });
     return await chat.save();
@@ -28,10 +28,7 @@ export class ChatService {
     return this.chatModel
       .find({ isDeleted: false })
       .populate('users')
-      .populate({
-        path: 'latestMessage',
-        populate: { path: 'sender' },
-      })
+      .populate('teamId') // Populate teamId to include Team document details
       .exec();
   }
 
@@ -39,10 +36,7 @@ export class ChatService {
     const chat = await this.chatModel
       .findOne({ _id: id, isDeleted: false })
       .populate('users')
-      .populate({
-        path: 'latestMessage',
-        populate: { path: 'sender' },
-      })
+      .populate('teamId') // Populate teamId
       .exec();
     if (!chat) throw new NotFoundException('Chat not found');
     return chat;
@@ -53,13 +47,10 @@ export class ChatService {
       .find({
         isDeleted: false,
         chatType: { $in: [ChatType.Admin_Team, ChatType.Dev_Team] },
-        users: teamId, // Assuming teamId is included in users for team chats
+        teamId: new Types.ObjectId(teamId), // Query teamId field directly
       })
       .populate('users')
-      .populate({
-        path: 'latestMessage',
-        populate: { path: 'sender' },
-      })
+      .populate('teamId') // Populate teamId
       .exec();
     if (chats.length === 0) throw new NotFoundException('Team chats not found');
     return chats;
@@ -70,13 +61,10 @@ export class ChatService {
       .find({
         isDeleted: false,
         chatType: ChatType.Admin_Dev,
-        users: userId,
+        users: new Types.ObjectId(userId), // Ensure userId is treated as ObjectId
       })
       .populate('users')
-      .populate({
-        path: 'latestMessage',
-        populate: { path: 'sender' },
-      })
+      .populate('teamId') // Populate teamId for consistency
       .exec();
     if (chats.length === 0) throw new NotFoundException('Admin chats not found');
     return chats;
@@ -90,10 +78,7 @@ export class ChatService {
         { new: true },
       )
       .populate('users')
-      .populate({
-        path: 'latestMessage',
-        populate: { path: 'sender' },
-      })
+      .populate('teamId') // Populate teamId
       .exec();
     if (!updated) throw new NotFoundException('Chat not found');
     return updated;
@@ -109,5 +94,4 @@ export class ChatService {
       .exec();
     if (!updated) throw new NotFoundException('Chat not found');
   }
-
 }

@@ -9,6 +9,8 @@ import { Leave, LeaveDocument } from './schemas/leave.schema';
 import { CreateLeaveDto } from './dto/create-leave.dto';
 import { UpdateLeaveDto } from './dto/update-leave.dto';
 import { UpdateLeaveStatusDto } from './dto/update-leave-status.dto';
+import { LeaveType } from '../common/enums/leaveType.enum';
+import { LeaveStatus } from '../common/enums/LeaveStatus.enum';
 
 @Injectable()
 export class LeaveService {
@@ -45,7 +47,7 @@ export class LeaveService {
       throw new BadRequestException("You can only update your own leave");
     }
 
-    if (leave.leaveStatus !== 'Pending') {
+    if (leave.leaveStatus !== LeaveStatus.PENDING) {
       throw new BadRequestException('Only pending leaves can be updated');
     }
 
@@ -66,6 +68,7 @@ export class LeaveService {
     const leave = await this.leaveModel.findById(id).populate('userId', '_id userId email fullName');
     if (!leave) throw new NotFoundException('Leave not found');
 
+
     leave.leaveStatus = dto.leaveStatus;
     return leave.save();
   }
@@ -82,7 +85,7 @@ export class LeaveService {
       throw new BadRequestException("Cannot withdraw someone else's leave");
     }
 
-    if (leave.leaveStatus === 'Withdrawn') {
+    if (leave.leaveStatus === LeaveStatus.WITHDRAWN) {
       throw new BadRequestException('Leave already withdrawn');
     }
 
@@ -91,7 +94,8 @@ export class LeaveService {
       throw new BadRequestException('Cannot withdraw leave that has already started');
     }
 
-    leave.leaveStatus = 'Withdrawn';
+    leave.leaveStatus = LeaveStatus.WITHDRAWN;
+
     return leave.save();
   }
 }

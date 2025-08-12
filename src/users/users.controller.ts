@@ -25,7 +25,6 @@ export class UsersController {
 
   @Get('me')
   async getMyProfile(@Request() req) {
-    console.log('Fetching profile for user:', req.user);
     return this.userService.findByUserId(req.user.userId);
   }
 

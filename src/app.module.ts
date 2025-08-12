@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
+import { DatabaseModule } from './database/database.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { BootstrapService } from './bootstrap.service';
@@ -10,20 +11,13 @@ import { KanbanItemModule } from './kanbanItem/kanban-items.module';
 import { PlatformScoreModule } from './platform-score/platform-score.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
 import { ChatModule } from './chat/chat.module';
-import { ScheduleModule } from '@nestjs/schedule';
 import { AnnouncementModule } from './announcement/announcement.module';
 import { LeaveModule } from './leave/leave.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    MongooseModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        uri: configService.get<string>('MONGO_URI') as string,
-      }),
-    }),
+    DatabaseModule,
     ScheduleModule.forRoot(),
     UsersModule,
     AuthModule,

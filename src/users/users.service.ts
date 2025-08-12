@@ -141,7 +141,6 @@ export class UserService {
       isDeleted: user.isDeleted,
       profilePic: user.profilePic,
       contactNumber: user.contactNumber,
-      availableLeaves: user.availableLeaves,
       userRole: user.userRole,
     };
   }

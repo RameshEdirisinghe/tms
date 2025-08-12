@@ -42,9 +42,6 @@ export class User {
   @Prop()
   contactNumber?: string;
 
-  @Prop({ default: 23 })
-  availableLeaves: number;
-
   @Prop({ type: String, enum: UserRole, default: UserRole.User})
   userRole: UserRole;
 }

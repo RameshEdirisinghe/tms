@@ -1,7 +1,8 @@
 import { ChatService } from './chat.service';
 import {
   Body,
-  Controller, Delete,
+  Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -14,6 +15,8 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from '../common/enums/role.enum';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
+
+
 
 @Controller('chat')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -55,15 +58,27 @@ export class ChatController {
     return this.chatService.findOne(id);
   }
 
-  @Get('/team/:id')
+  @Get('/team/:teamId')
   @Roles(
     UserRole.SuperAdmin,
     UserRole.Moderator,
     UserRole.User,
     UserRole.Admin,
-    UserRole.Supervisor)
-  findTeamChat(@Param('id') id: string) {
-    return this.chatService.findTeamChat(id);
+    UserRole.Supervisor,
+  )
+  findTeamChat(@Param('teamId') teamId: string) {
+    return this.chatService.findTeamChat(teamId);
+  }
+
+  @Get('/admin/:userId')
+  @Roles(
+    UserRole.SuperAdmin,
+    UserRole.Moderator,
+    UserRole.User,
+    UserRole.Supervisor,
+  )
+  findAdminChat(@Param('userId') userId: string) {
+    return this.chatService.findAdminChat(userId);
   }
 
   @Patch(':id')

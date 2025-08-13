@@ -13,6 +13,7 @@ import { ActivityLogModule } from './activity-log/activity-log.module';
 import { ChatModule } from './chat/chat.module';
 import { AnnouncementModule } from './announcement/announcement.module';
 import { LeaveModule } from './leave/leave.module';
+import {MessageModule} from './message/message.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { LeaveModule } from './leave/leave.module';
     ChatModule,
     AnnouncementModule,
     LeaveModule,
+    MessageModule,
   ],
   providers: [BootstrapService],
 })

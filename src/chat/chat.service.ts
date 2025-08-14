@@ -66,6 +66,7 @@ export class ChatService {
       .populate('users')
       .populate('teamId') // Populate teamId for consistency
       .exec();
+
     if (chats.length === 0) throw new NotFoundException('Admin chats not found');
     return chats;
   }
@@ -94,4 +95,5 @@ export class ChatService {
       .exec();
     if (!updated) throw new NotFoundException('Chat not found');
   }
+
 }
